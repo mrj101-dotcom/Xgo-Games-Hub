@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<!-- © 2026 Joel Garland / Xgo — All rights reserved. Do not copy, redistribute or use commercially without permission. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Xgo Games Hub</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#0f172a;--card:#1e293b;--card2:#273449;--text:#f1f5f9;--muted:#94a3b8;--accent:#f59e0b;--accent2:#38bdf8;--border:#334155;--good:#22c55e}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);padding-bottom:86px}
+header{padding:calc(18px + env(safe-area-inset-top)) 16px 14px;background:linear-gradient(135deg,#7c2d12,#0f172a 60%);border-bottom:1px solid var(--border)}
+header h1{margin:0;font-size:24px;letter-spacing:.5px}
+header p{margin:6px 0 0;color:var(--muted);font-size:14px}
+.stats{display:flex;gap:10px;padding:14px 16px 0;flex-wrap:wrap}
+.stat{flex:1;min-width:90px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px;text-align:center}
+.stat b{display:block;font-size:20px;color:var(--accent)}
+.stat span{font-size:12px;color:var(--muted)}
+main{padding:12px 16px}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 12px}
+.controls input{flex:1;min-width:160px;padding:11px 12px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:15px}
+.chip{padding:9px 13px;border-radius:999px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:14px;cursor:pointer}
+.chip.active{background:var(--accent);color:#111827;border-color:var(--accent);font-weight:700}
+h2{font-size:18px;margin:18px 0 10px}
+.grid{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:640px){.grid{grid-template-columns:1fr 1fr}}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.card .top{display:flex;gap:12px;align-items:flex-start}
+.tile{width:56px;height:56px;flex:0 0 56px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;color:#fff}
+.t-ned{background:linear-gradient(135deg,#7f1d1d,#b45309)}
+.t-coastal{background:linear-gradient(135deg,#0369a1,#0ea5e9)}
+.t-marlin{background:linear-gradient(135deg,#065f46,#14b8a6)}
+.t-outback{background:linear-gradient(135deg,#92400e,#f59e0b)}
+.card h3{margin:0;font-size:17px}
+.genre{font-size:12px;color:var(--accent2);font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.card p{margin:0;color:#cbd5e1;font-size:14px;line-height:1.45}
+.meta{font-size:13px;color:var(--muted);line-height:1.6}
+.meta b{color:var(--text)}
+.row{display:flex;gap:8px;align-items:center;margin-top:auto}
+.play{flex:1;padding:12px;border:0;border-radius:10px;background:var(--accent);color:#111827;font-weight:800;font-size:15px;cursor:pointer;text-decoration:none;text-align:center;display:block}
+.fav{width:46px;height:46px;border-radius:10px;border:1px solid var(--border);background:var(--card2);color:var(--text);font-size:20px;cursor:pointer}
+.fav.on{color:var(--accent);border-color:var(--accent)}
+.details{font-size:13px;color:var(--muted);background:var(--card2);border-radius:8px;padding:8px 10px}
+.coming{background:var(--card);border:1px dashed var(--border);border-radius:14px;padding:14px;margin-bottom:10px}
+.coming h3{margin:0 0 4px;font-size:16px}
+.coming p{margin:0;color:var(--muted);font-size:14px}
+.badge{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;background:#334155;color:#e2e8f0;border-radius:999px;padding:3px 8px;margin-bottom:6px}
+.empty{color:var(--muted);text-align:center;padding:18px 0}
+.about{font-size:14px;color:var(--muted);line-height:1.6}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#111827;border-top:1px solid var(--border);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;padding:12px 4px;background:none;border:0;color:var(--muted);font-size:13px;cursor:pointer}
+nav button.active{color:var(--accent);font-weight:700}
+.view{display:none}.view.active{display:block}
+</style>
+</head>
+<body>
+<header>
+  <h1>Xgo Games Hub</h1>
+  <p>All of Joel&rsquo;s games in one place. Pick a game, tap Play, and go.</p>
+</header>
+
+<div class="stats">
+  <div class="stat"><b id="statGames">4</b><span>Games</span></div>
+  <div class="stat"><b id="statLevels">30</b><span>Levels / missions</span></div>
+  <div class="stat"><b id="statFavs">0</b><span>Favourites</span></div>
+</div>
+
+<main>
+  <section id="view-home" class="view active">
+    <h2>Games</h2>
+    <div class="controls">
+      <input id="searchInput" type="search" placeholder="Search games…" aria-label="Search games">
+    </div>
+    <div class="controls" id="genreChips" role="group" aria-label="Filter by genre">
+      <button class="chip active" data-genre="all">All</button>
+      <button class="chip" data-genre="Action">Action</button>
+      <button class="chip" data-genre="Adventure">Adventure</button>
+      <button class="chip" data-genre="Racing">Racing</button>
+      <button class="chip" data-genre="Rescue">Rescue</button>
+    </div>
+    <div class="grid" id="gameGrid"></div>
+    <p class="empty" id="emptyMsg" hidden>No games match your search. Try a different word or genre.</p>
+
+    <h2>Coming soon</h2>
+    <div id="comingList"></div>
+  </section>
+
+  <section id="view-favs" class="view">
+    <h2>Favourites</h2>
+    <div class="grid" id="favGrid"></div>
+    <p class="empty" id="favEmpty">No favourites yet. Tap the star on a game card to add it here.</p>
+  </section>
+
+  <section id="view-about" class="view">
+    <h2>About</h2>
+    <p class="about">Xgo Games Hub is a single front door for all of Joel&rsquo;s original games. Every game is original work &mdash; no copied characters, logos or code. Coins in the games are in-game only: no real money, no store, no gambling, no ads.</p>
+    <p class="about">Games open from the files already on this device. If a Play link does not open, check the game file is still in its folder.</p>
+    <p class="about">Versions: Ned Kelly v100.0 &middot; Coastal Legends v1.0 &middot; Marlin Cay Rescue v1.0.0 &middot; Outback Dash v101.0</p>
+  </section>
+</main>
+
+<nav>
+  <button id="navHome" class="active" data-view="view-home">Home</button>
+  <button id="navGames" data-view="view-home">Games</button>
+  <button id="navFavs" data-view="view-favs">Favourites</button>
+  <button id="navAbout" data-view="view-about">About</button>
+</nav>
+
+<script>
+var GAMES = [
+  {id:"ned-kelly", title:"Ned Kelly: Future Killer", genre:"Action", tile:"N", tileClass:"t-ned",
+   desc:"Original third-person outback action game. Ned in his iron helmet takes on robot enemies, missions and driving, GTA 3-style wanted stars included.",
+   levels:"Missions + driving, wanted stars", controls:"Touch thumbstick + FIRE / AIM / Menu wheel, or keyboard",
+   version:"v100.0", href:"../../ai-products-for-sale/fps-game-engine/fps-game.html",
+   details:"2K graphics option, AI v2.0, aim assist in Settings, health / gun / ammo pickups. In-game coins only."},
+  {id:"coastal-legends", title:"Coastal Legends", genre:"Adventure", tile:"C", tileClass:"t-coastal",
+   desc:"Original coastal-city game in the GTA style, with our own hero Cole Mercer. Beach, Ocean Drive, downtown, harbour, casinos and more.",
+   levels:"10 missions, in order", controls:"Touch thumbstick + face buttons, or WASD / Space / E / R",
+   version:"v1.0", href:"../../ai-products-for-sale/coastal-legends/game.html",
+   details:"HUD with minimap, health / armour, ammo, money and wanted stars 1–5. Drive, shoot, police chases. In-game coins only."},
+  {id:"marlin-cay", title:"Marlin Cay Rescue", genre:"Rescue", tile:"M", tileClass:"t-marlin",
+   desc:"Play Tilly Banks, volunteer ranger of Marlin Cay. After Cyclone Brolga cuts the radio, collect supply crates, rescue stranded walkers and relight the lighthouse.",
+   levels:"6 levels", controls:"Touch thumbstick + FLARE button, or WASD / arrows + Space",
+   version:"v1.0.0", href:"../../ai-products-for-sale/indie-game-studio/game.html",
+   details:"3 lives, HP 100, power-ups, storm gusts on later levels. In-game shells only — no real money."},
+  {id:"outback-dash", title:"Outback Dash", genre:"Racing", tile:"O", tileClass:"t-outback",
+   desc:"Fast outback runner. Dash across the desert, jump obstacles, grab crypto coins and power-ups, chase the leaderboard.",
+   levels:"Endless levels, combos up to x5", controls:"Touch / tap to jump, or keyboard",
+   version:"v101.0", href:"../xgo-outback-dash/index.html",
+   details:"Crypto coins in-game only (BTC, MORPHO, ETH, SOL), double jump, daily challenges. In-game coins only."}
+];
+var COMING = [
+  {title:"Xgo Space Salvage", desc:"Salvage drifting wrecks, dodge asteroids and bring the cargo home. Planned."},
+  {title:"Xgo Island Rally", desc:"A beach-and-jungle rally racer with time trials and rival drivers. Planned."},
+  {title:"Xgo Deep Sea Dive", desc:"Explore a reef, collect treasure and avoid the sharks. Planned."}
+];
+var FAV_KEY = "xgo-games-hub-favs";
+var favs = [];
+try { favs = JSON.parse(localStorage.getItem(FAV_KEY) || "[]"); } catch (e) { favs = []; }
+var activeGenre = "all";
+
+function saveFavs() { try { localStorage.setItem(FAV_KEY, JSON.stringify(favs)); } catch (e) {} }
+function isFav(id) { return favs.indexOf(id) !== -1; }
+function toggleFav(id) {
+  var i = favs.indexOf(id);
+  if (i === -1) { favs.push(id); } else { favs.splice(i, 1); }
+  saveFavs(); render();
+}
+function cardHTML(g) {
+  var fav = isFav(g.id);
+  return '<article class="card" data-id="' + g.id + '" data-genre="' + g.genre + '">' +
+    '<div class="top"><div class="tile ' + g.tileClass + '">' + g.tile + '</div>' +
+    '<div><h3>' + g.title + '</h3><div class="genre">' + g.genre + ' &middot; ' + g.version + '</div></div></div>' +
+    '<p>' + g.desc + '</p>' +
+    '<div class="meta"><b>Levels:</b> ' + g.levels + '<br><b>Controls:</b> ' + g.controls + '</div>' +
+    '<div class="details">' + g.details + '</div>' +
+    '<div class="row"><a class="play" href="' + g.href + '">Play</a>' +
+    '<button class="fav' + (fav ? ' on' : '') + '" data-fav="' + g.id + '" aria-label="Favourite ' + g.title + '">' + (fav ? '★' : '☆') + '</button></div>' +
+    '</article>';
+}
+function render() {
+  var q = (document.getElementById("searchInput").value || "").toLowerCase();
+  var grid = document.getElementById("gameGrid");
+  var shown = GAMES.filter(function (g) {
+    var genreOk = activeGenre === "all" || g.genre === activeGenre;
+    var qOk = !q || (g.title + " " + g.desc + " " + g.genre).toLowerCase().indexOf(q) !== -1;
+    return genreOk && qOk;
+  });
+  grid.innerHTML = shown.map(cardHTML).join("");
+  document.getElementById("emptyMsg").hidden = shown.length !== 0;
+  var favGames = GAMES.filter(function (g) { return isFav(g.id); });
+  document.getElementById("favGrid").innerHTML = favGames.map(cardHTML).join("");
+  document.getElementById("favEmpty").hidden = favGames.length !== 0;
+  document.getElementById("statFavs").textContent = String(favs.length);
+  document.getElementById("statGames").textContent = String(GAMES.length);
+  var coming = document.getElementById("comingList");
+  coming.innerHTML = COMING.map(function (c) {
+    return '<div class="coming"><span class="badge">Coming soon</span><h3>' + c.title + '</h3><p>' + c.desc + '</p></div>';
+  }).join("");
+}
+function showView(id) {
+  document.querySelectorAll(".view").forEach(function (v) { v.classList.toggle("active", v.id === id); });
+  document.querySelectorAll("nav button").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-view") === id); });
+}
+document.getElementById("searchInput").addEventListener("input", render);
+document.getElementById("genreChips").addEventListener("click", function (e) {
+  var b = e.target.closest("[data-genre]");
+  if (!b) return;
+  activeGenre = b.getAttribute("data-genre");
+  document.querySelectorAll("#genreChips .chip").forEach(function (c) { c.classList.toggle("active", c === b); });
+  render();
+});
+document.addEventListener("click", function (e) {
+  var f = e.target.closest("[data-fav]");
+  if (f) { toggleFav(f.getAttribute("data-fav")); return; }
+  var n = e.target.closest("nav button");
+  if (n) { showView(n.getAttribute("data-view")); }
+});
+render();
+window.__xgo = { GAMES: GAMES, COMING: COMING, toggleFav: toggleFav, isFav: isFav, showView: showView, render: render };
+</script>
+<footer class="xgo-copyright" style="text-align:center;font-size:12px;opacity:.7;padding:12px;">© 2026 Joel Garland / Xgo — All rights reserved. Do not copy, redistribute or use commercially without permission.</footer>
+</body>
+</html>
